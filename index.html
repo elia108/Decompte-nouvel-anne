@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction Bonheur</title>
+<meta name="claude:search" content="Un panneau d'affichage façon quai de métro parisien, direction Bonheur, pour le nouvel an. Le premier métro affiche un compte à rebours en direct jusqu'à minuit le 1er janvier, le deuxième arrive dans 1 an. Fond noir, gros chiffres jaunes, bandeau blanc avec le logo M et un encart d'information.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festif mais fidèle au vrai panneau RATP
+   IDEA: l'écran d'attente sur le quai du métro
+   PICTURE: le panneau lui-même, grand, avec ses gros chiffres jaunes
+   COLOUR and TYPE: noir, jaune #ffd23f, blanc, turquoise de ligne ; Barlow
+   LAYOUT: panneau centré, empilé sous 640px */
+:root{color-scheme:light dark;--bg:light-dark(#e9e6df,#121212);--ink:light-dark(#1b1b1b,#eee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;padding:clamp(16px,4vw,48px);overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.board{width:min(100%,980px);border-radius:10px;overflow:hidden;background:#0b0b0b;box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 0 6px #2a2a2a}
+.top{display:flex;align-items:center;gap:clamp(10px,2vw,18px);background:linear-gradient(#f4f4f2,#dcdcd8);padding:clamp(10px,2vw,16px) clamp(14px,3vw,24px)}
+.m{flex:none;width:clamp(42px,7vw,62px);aspect-ratio:1;border:4px solid #1b1b1b;border-radius:50%;display:grid;place-items:center;font:700 clamp(24px,4.4vw,38px)/1 Barlow,sans-serif;color:#1b1b1b}
+.l{flex:none;width:clamp(42px,7vw,62px);aspect-ratio:1;border-radius:50%;background:#2ec4c0;display:grid;place-items:center;color:#1b1b1b;font:700 clamp(22px,3.8vw,34px)/1 Barlow,sans-serif}
+.dest{font:700 clamp(30px,6.4vw,60px)/1 Barlow,sans-serif;color:#1b1b1b;letter-spacing:-.01em}
+.body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.trains{display:grid;grid-template-columns:minmax(0,1.9fr) auto minmax(0,1fr);align-content:center;align-items:center;padding:18px clamp(14px,3vw,28px) 26px;gap:0 clamp(8px,2vw,20px);background:radial-gradient(120% 90% at 30% 100%,#1c1c1c,#050505)}
+.lab{color:#fff;font:600 clamp(14px,1.9vw,18px)/1 Barlow,sans-serif;margin-bottom:10px}
+.lab sup{font-size:.65em}
+.big{color:#ffd23f;font:700 clamp(30px,6.6vw,74px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 18px rgba(255,210,63,.35)}
+.trains>div:not(.bar){container-type:inline-size;overflow:hidden}
+.big{font-size:min(32cqi,74px)}
+#t1{font-size:min(17cqi,74px)}
+.big small{font-size:.45em;margin:0 .1em 0 .04em}
+.bar{width:4px;align-self:stretch;background:#fff;border-radius:2px}
+.unit{color:#bbb;font:500 13px/1.2 Barlow,sans-serif;margin-top:8px}
+.arr{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.info{background:#cfe0ee;color:#1d4f8a;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ih{display:flex;align-items:center;gap:8px}
+.i{width:28px;height:28px;border:2px solid #1d4f8a;display:grid;place-items:center;font:700 18px/1 Georgia,serif;background:#fff}
+.clock{margin-left:auto;background:#111;color:#ffd23f;font:700 22px/1 "Barlow Condensed",sans-serif;padding:4px 10px;border-radius:3px;font-variant-numeric:tabular-nums}
+.msg{font:500 clamp(16px,2vw,21px)/1.3 Barlow,sans-serif;margin:0}
+.foot{height:10px;background:#2ec4c0}
+.q{display:flex;align-items:center;overflow:hidden;flex:1;padding:6px 4px}
+.qr{display:flex;align-items:center;gap:12px}
+.qr.mv{transition:transform .6s ease}
+.qr>*{flex:none;transition:transform .6s,opacity .6s}
+.qr>*:not(:first-child){transform:scale(.8)}
+.msg{transition:opacity .5s;min-height:6.6em;font-size:clamp(15px,1.8vw,19px)!important}.msg b{font-weight:700}
+.fade{opacity:0}
+.rep{display:inline-block;background:#2b2f36;color:#fff;padding:0 6px;border-radius:3px;font-weight:600;font-variant-numeric:tabular-nums}
+.ln{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px/1 Barlow,sans-serif;color:#fff;position:relative}
+.ex{position:absolute;right:-12px;bottom:-3px;width:14px;height:16px;border-radius:2px;background:#f39a3d;color:#fff;font:700 12px/16px Barlow,sans-serif;text-align:center;box-shadow:0 0 0 1.5px #cfe0ee}
+.qr{gap:20px}
+.ex{font-style:normal;will-change:opacity;animation:clig 1.6s ease-in-out infinite!important}
+.qr>:not(:first-child) .ex{animation:none!important;opacity:1}
+
+.ex.x{background:#e0332b;font-size:0}.ex.x::before{content:'';width:8px;height:8px;background:linear-gradient(45deg,transparent 42%,#fff 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#fff 42% 58%,transparent 58%)}
+.ex{display:grid;place-items:center}
+@keyframes clig{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:640px){.body{grid-template-columns:1fr}.trains{grid-template-columns:minmax(0,2.2fr) auto minmax(0,1fr)}}
+</style>
+<div class="board" role="img" aria-label="Panneau de métro direction Bonheur">
+  <div class="top">
+    <div class="m">M</div>
+    <div class="l">26</div>
+    <div class="dest">Bonheur</div>
+  </div>
+  <div class="body">
+    <div class="trains">
+      <div>
+        <div class="lab">1<sup>er</sup> métro</div>
+        <div class="big" id="t1">--</div>
+        <div class="unit" id="u1">jours · heures · min · s</div>
+      </div>
+      <div class="bar"></div>
+      <div>
+        <div class="lab">2<sup>e</sup> métro</div>
+        <div class="big">1<small> an</small></div>
+        <div class="unit">prochain passage</div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="ih"><div class="q"><div class="qr" id="qr"></div></div><div class="clock" id="clk">--:--</div></div>
+      <p class="msg" id="msg"></p>
+    </div>
+  </div>
+  <div class="foot"></div>
+</div>
+<script>
+{
+  const t1=document.getElementById('t1'),u1=document.getElementById('u1'),clk=document.getElementById('clk');
+  const p=n=>String(n).padStart(2,'0');
+  const qr=document.getElementById('qr'),msg=document.getElementById('msg');
+  const badge=(n,c,t,x)=>'<span class="ln" style="background:'+c+(t?';color:'+t:'')+'">'+n+(x?'<i class="ex x"></i>':'<i class="ex">!</i>')+'</span>';
+  const info='<div class="i">i</div>';
+  const slides=[
+    {ic:info,txt:'Attentifs, ensemble • Préparez vos vœux, vos bonnes résolutions et vos confettis. Merci de laisser descendre l\'année 2026 avant de monter • Arrivée prévue : <span class="rep">00:00</span>.'},
+    {ic:badge('16','#f2b705','#1b1b1b'),txt:'Trafic interrompu entre Londres et Bruxelles en raison d\'une décision voyageur. Les correspondances vers l\'Union européenne ne sont plus assurées • Fin des correspondances : <span class="rep">2020</span>.'},
+    {ic:badge('17','#6e3fa3'),txt:'Trafic perturbé entre Élysée et Assemblée nationale en raison d\'un mouvement social. Présence de gilets jaunes sur les quais, merci de votre compréhension • Reprise estimée : <span class="rep">2027</span>.'},
+    {ic:badge('19','#2f6fb3'),txt:'Trafic interrompu à la station Cité en raison d\'un incendie en toiture. La station est fermée pour travaux • Réouverture prévue : <span class="rep">2024</span>.'},
+    {ic:badge('21','#8d5e2a',null,1),txt:'Trafic interrompu sur l\'ensemble du réseau en raison d\'un malaise voyageur. Merci de rester chez vous et de garder vos distances • Reprise estimée : <span class="rep">2021</span>.'},
+    {ic:badge('26','#2ec4c0','#1b1b1b'),txt:'Les stations Octobre et Novembre ne sont pas desservies sur ordre de la préfecture, en raison d\'un rassemblement de jeunes voyageurs devant les portes. Merci de ne pas encombrer les accès avec des poubelles • Reprise : <span class="rep">non estimée</span>.'}
+  ];
+  qr.innerHTML=slides.map(x=>x.ic).join('');
+  let k=0,party=false;
+  msg.innerHTML=slides[0].txt;
+  setInterval(()=>{
+    if(party)return;
+    const first=qr.firstElementChild,step=first.offsetWidth+20;
+    msg.classList.add('fade');
+    qr.classList.add('mv');qr.style.transform='translateX(-'+step+'px)';
+    first.style.opacity='0';
+    setTimeout(()=>{
+      qr.classList.remove('mv');qr.style.transform='';first.style.opacity='';
+      qr.appendChild(first);
+      k=(k+1)%slides.length;msg.innerHTML=slides[k].txt;msg.classList.remove('fade');
+    },620);
+  },12000);
+  const tick=()=>{
+    const now=new Date();
+    let target=new Date(now.getFullYear()+1,0,1,0,0,0);
+    const sinceNY=now-new Date(now.getFullYear(),0,1,0,0,0);
+    clk.textContent=p(now.getHours())+':'+p(now.getMinutes());
+    if(sinceNY>=0&&sinceNY<5*60*1000){
+      if(!party){party=true;qr.innerHTML=info;msg.innerHTML='<b>Bonne année '+now.getFullYear()+' !</b> Montez à bord, direction Bonheur. Attention à la fermeture des portes.'}
+      t1.innerHTML='<span class="arr">À quai</span>';
+      u1.textContent='bonne année '+now.getFullYear()+' !';
+      return;
+    }
+    const d=Math.max(0,Math.floor((target-now)/1000));
+    const j=Math.floor(d/86400),h=Math.floor(d%86400/3600),m=Math.floor(d%3600/60),s=d%60;
+    if(j>0){t1.innerHTML=j+'<small>j</small> '+p(h)+':'+p(m)+':'+p(s);u1.textContent='jours · heures · min · s'}
+    else{t1.textContent=p(h)+':'+p(m)+':'+p(s);u1.textContent=d<60?'arrivée imminente':'heures · min · s'}
+    if(d<60)t1.classList.add('arr');else t1.classList.remove('arr');
+  };
+  tick();setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
